@@ -3,15 +3,18 @@
 module FastlyCookbook
   module Helpers
     def auth_hash
-      return { username: new_resource.username, password: new_resource.password } if new_resource.username && new_resource.password
-      return { api_key: new_resource.api_key } if new_resource.api_key
+      return { username: new_resource.username, password: new_resource.password } unless new_resource.username.to_s.strip.empty? || new_resource.password.to_s.strip.empty?
+      return { api_key: new_resource.api_key } unless new_resource.api_key.to_s.strip.empty?
 
       raise 'A username and password or api key must be set'
     end
 
     def fastly_client
+      return @fastly_client if @fastly_client
+
+      credentials = auth_hash
       install_fastly_gem
-      @fastly_client ||= ::Fastly.new(auth_hash)
+      @fastly_client = ::Fastly.new(credentials)
     end
 
     def install_fastly_gem
@@ -27,12 +30,19 @@ module FastlyCookbook
       end
     end
 
+    def service_by_name(name)
+      matches = fastly_client.list_services.select { |svc| svc.name == name }
+      raise "Multiple Fastly services named #{name}" if matches.size > 1
+
+      matches.first
+    end
+
     def fastly_service
-      fastly_client.list_services.find { |svc| svc.name == new_resource.service } || raise('The service does not exist')
+      @fastly_service ||= service_by_name(new_resource.service) || raise("Fastly service #{new_resource.service} does not exist")
     end
 
     def fastly_service_options
-      {
+      @fastly_service_options ||= {
         service_id: fastly_service.id,
         version: fastly_service.version.number,
       }
@@ -46,6 +56,7 @@ module FastlyCookbook
       created_object = nil
       converge_by("create #{new_resource}") do
         created_object = fastly_client.public_send(create_method, options)
+        raise "Fastly #{create_method} returned no object" unless created_object
       end
       created_object
     end

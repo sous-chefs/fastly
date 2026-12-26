@@ -20,6 +20,7 @@ property :check_interval, Integer, default: 5000
 
 action :create do
   healthcheck = named_fastly_object(:list_healthchecks) || create_fastly_object(:create_healthcheck, fastly_service_options.merge(name: new_resource.name))
+  next unless healthcheck
 
   {
     comment: :comment,

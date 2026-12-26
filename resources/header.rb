@@ -23,6 +23,7 @@ action :create do
     :create_header,
     fastly_service_options.merge(name: new_resource.name, type: new_resource.type, dst: new_resource.dst)
   )
+  next unless header
 
   update_fastly_property(header, :request_condition, new_resource.request_condition)
   update_fastly_property(header, :response_condition, new_resource.response_condition)

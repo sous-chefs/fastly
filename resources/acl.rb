@@ -17,6 +17,7 @@ property :entries, Array,
 action :create do
   acl_options = fastly_service_options.merge(name: new_resource.name)
   acl = named_fastly_object(:list_acls, acl_options) || create_fastly_object(:create_acl, acl_options)
+  next unless acl
 
   entry_ips = acl.list_entries.map(&:ip)
 

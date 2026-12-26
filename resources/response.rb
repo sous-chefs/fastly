@@ -15,6 +15,7 @@ property :response, String
 
 action :create do
   response = named_fastly_object(:list_response_objects) || create_fastly_object(:create_response_object, fastly_service_options.merge(name: new_resource.name))
+  next unless response
 
   update_fastly_integer_property(response, :status, new_resource.status)
   update_fastly_property(response, :request_condition, new_resource.request_condition)

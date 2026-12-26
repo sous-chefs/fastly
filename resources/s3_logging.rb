@@ -21,6 +21,7 @@ property :redundancy, String, default: 'Standard'
 
 action :create do
   s3_logging = named_fastly_object(:list_s3_loggings) || create_fastly_object(:create_s3_logging, fastly_service_options.merge(name: new_resource.name))
+  next unless s3_logging
 
   update_fastly_property(s3_logging, :response_condition, new_resource.response_condition)
   update_fastly_property(s3_logging, :bucket_name, new_resource.bucket_name)

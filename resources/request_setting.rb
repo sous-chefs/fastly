@@ -21,6 +21,7 @@ action :create do
     :create_request_setting,
     fastly_service_options.merge(name: new_resource.name, max_stale_age: 60)
   )
+  next unless request_setting
 
   update_fastly_bool_string_property(request_setting, :force_ssl, new_resource.force_ssl)
   update_fastly_property(request_setting, :request_condition, new_resource.request_condition)

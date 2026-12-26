@@ -28,6 +28,6 @@ action_class do
   include FastlyCookbook::Helpers
 
   def fastly_named_service
-    fastly_client.list_services.find { |svc| svc.name == new_resource.name }
+    service_by_name(new_resource.name)
   end
 end
