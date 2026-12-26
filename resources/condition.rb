@@ -15,6 +15,7 @@ action :create do
     :create_condition,
     fastly_service_options.merge(name: new_resource.name, type: new_resource.type.upcase, statement: new_resource.statement)
   )
+  next unless condition
 
   update_fastly_property(condition, :statement, new_resource.statement)
   update_fastly_integer_property(condition, :priority, new_resource.priority)

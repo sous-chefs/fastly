@@ -43,4 +43,10 @@ RSpec.describe FastlyCookbook::Helpers do
       expect(helper.fastly_bool(nil)).to be_nil
     end
   end
+
+  it 'rejects blank credentials before installing the client' do
+    allow(resource).to receive(:api_key).and_return('   ')
+    expect(helper).not_to receive(:install_fastly_gem)
+    expect { helper.fastly_client }.to raise_error(RuntimeError, /api key/)
+  end
 end

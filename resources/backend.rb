@@ -16,6 +16,7 @@ property :healthcheck, String
 
 action :create do
   backend = named_fastly_object(:list_backends) || create_fastly_object(:create_backend, fastly_service_options.merge(name: new_resource.name, address: new_resource.address))
+  next unless backend
 
   update_fastly_property(backend, :address, new_resource.address)
   update_fastly_property(backend, :request_condition, new_resource.request_condition)

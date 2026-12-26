@@ -159,4 +159,30 @@ RSpec.describe 'fastly custom resources' do
     expect(client).to have_received(:create_syslog)
     expect(client).to have_received(:create_acl)
   end
+
+  it 'previews missing objects without attempting any writes' do
+    allow_any_instance_of(Chef::Provider).to receive(:converge_by)
+    ChefSpec::SoloRunner.new(platform: 'ubuntu', version: '22.04', step_into: fastly_resources).converge('fastly_test::all_resources')
+    expect(client).not_to have_received(:create_backend)
+    expect(client).not_to have_received(:create_acl)
+  end
+
+  it 'resolves a single service snapshot per child resource' do
+    ChefSpec::SoloRunner.new(platform: 'ubuntu', version: '22.04', step_into: fastly_resources).converge('fastly_test::all_resources')
+    expect(client).to have_received(:list_services).exactly(fastly_resources.size).times
+  end
+
+  it 'rejects ambiguous service names' do
+    allow(client).to receive(:list_services).and_return([service, FastlyObject.new('service_name')])
+    expect do
+      ChefSpec::SoloRunner.new(platform: 'ubuntu', version: '22.04', step_into: fastly_resources).converge('fastly_test::all_resources')
+    end.to raise_error(RuntimeError, /Multiple Fastly services/)
+  end
+
+  it 'reports an unsuccessful create with the operation name' do
+    allow(client).to receive(:create_backend).and_return(nil)
+    expect do
+      ChefSpec::SoloRunner.new(platform: 'ubuntu', version: '22.04', step_into: fastly_resources).converge('fastly_test::all_resources')
+    end.to raise_error(RuntimeError, /create_backend/)
+  end
 end

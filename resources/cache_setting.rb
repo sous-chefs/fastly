@@ -13,6 +13,7 @@ property :cache_action, String, equal_to: %w(pass cache restart)
 
 action :create do
   cache_setting = named_fastly_object(:list_cache_settings) || create_fastly_object(:create_cache_setting, fastly_service_options.merge(name: new_resource.name))
+  next unless cache_setting
 
   update_fastly_property(cache_setting, :cache_condition, new_resource.cache_condition)
   update_fastly_integer_property(cache_setting, :ttl, new_resource.ttl)

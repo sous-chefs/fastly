@@ -21,6 +21,7 @@ action :create do
     :create_syslog,
     fastly_service_options.merge(name: new_resource.name, hostname: new_resource.hostname)
   )
+  next unless syslog_logging
 
   update_fastly_property(syslog_logging, :response_condition, new_resource.response_condition)
   update_fastly_property(syslog_logging, :hostname, new_resource.hostname)
