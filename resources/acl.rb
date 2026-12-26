@@ -14,26 +14,33 @@ property :entries, Array,
            },
          }
 
+property :purge, [true, false], default: true
+property :max_deletions, Integer, callbacks: { 'must be non-negative' => ->(value) { value >= 0 } }
+
 action :create do
   acl_options = fastly_service_options.merge(name: new_resource.name)
   acl = named_fastly_object(:list_acls, acl_options) || create_fastly_object(:create_acl, acl_options)
   next unless acl
 
-  entry_ips = acl.list_entries.map(&:ip)
+  hosts = acl.list_entries.select do |entry|
+    entry.ip.to_s.match?(/\A[0-9.]+\z/) && [nil, 32, '32'].include?(entry.subnet) &&
+      [nil, false, 0, '0'].include?(entry.negated)
+  end
+  desired = new_resource.entries.uniq
+  removals = new_resource.purge ? hosts.reject { |entry| desired.include?(entry.ip) } : []
+  if new_resource.max_deletions && removals.size > new_resource.max_deletions
+    raise "Removing #{removals.size} Fastly ACL hosts exceeds max_deletions (#{new_resource.max_deletions})"
+  end
 
-  new_resource.entries.each do |entry_ip|
-    next if entry_ips.include?(entry_ip)
-
+  (desired - hosts.map(&:ip)).each do |entry_ip|
     converge_by("create #{new_resource} entry #{entry_ip}") do
       acl.create_entry(ip: entry_ip)
     end
   end
 
-  entry_ips.each do |entry_ip|
-    next if new_resource.entries.include?(entry_ip)
-
-    converge_by("delete #{new_resource} entry #{entry_ip}") do
-      acl.delete_entry(acl.list_entries.find { |entry| entry.ip == entry_ip })
+  removals.each do |entry|
+    converge_by("delete #{new_resource} entry #{entry.ip}") do
+      acl.delete_entry(entry)
     end
   end
 end
