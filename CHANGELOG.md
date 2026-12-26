@@ -1,5 +1,12 @@
 # yum-amazon Cookbook CHANGELOG
 
+## [2.0.1](https://github.com/sous-chefs/fastly/compare/v2.0.0...v2.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* preview missing Fastly objects safely in why-run ([#73](https://github.com/sous-chefs/fastly/issues/73)) ([35a3d8e](https://github.com/sous-chefs/fastly/commit/35a3d8ec0ab6ad19a8bc72dc8ac12709bbb01f2d))
+
 ## [2.0.0](https://github.com/sous-chefs/fastly/compare/v1.0.0...v2.0.0) (2026-04-30)
 
 
